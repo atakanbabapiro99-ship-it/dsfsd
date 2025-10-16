@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DENMARK - Full Sistem</title>
+<link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/9/9c/Flag_of_Denmark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body,html{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;height:100%;background:linear-gradient(135deg,#f0f0f0 0%,#e0e0e0 100%);}
+.container{display:flex;min-height:100vh;}
+.sidebar{width:220px;background:#fff;border-right:2px solid #ddd;padding:15px;display:flex;flex-direction:column;box-shadow:2px 0 10px rgba(0,0,0,0.1);position:relative;overflow:hidden;}
+.sidebar h2,h3{margin-bottom:6px;color:#333;}
+ul.user-list{list-style:none;padding-left:10px;}
+ul.user-list li{padding:5px 0;font-weight:600;display:flex;align-items:center;}
+ul.owner{color:darkred;} ul.founder{color:rebeccapurple;} ul.moderator{color:darkblue;} ul.admin{color:darkgreen;}
+
+/* Danimarka Bayrağı */
+.denmark-flag{position:absolute;top:10px;right:10px;width:40px;height:30px;background:#C60C30;display:flex;align-items:center;justify-content:center;border-radius:4px;box-shadow:0 2px 5px rgba(0,0,0,0.2);}
+.denmark-flag::before{content:"";position:absolute;width:8px;height:30px;background:white;left:12px;}
+.denmark-flag::after{content:"";position:absolute;width:40px;height:8px;background:white;top:11px;}
+.denmark-flag{animation:wave 3s infinite ease-in-out;}
+@keyframes wave{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-3px) rotate(0.5deg);}}
+
+.main-content{flex:1;display:flex;flex-direction:column;padding:15px;gap:12px;}
+.announcement-section,.auth-section{background:white;padding:15px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1);transition:transform 0.3s ease,box-shadow 0.3s ease;}
+.announcement-section:hover,.auth-section:hover{transform:translateY(-5px);box-shadow:0 8px 16px rgba(0,0,0,0.15);}
+.announcement-display{padding:10px;border-left:5px solid #ffc107;margin-bottom:10px;min-height:50px;background:#fffbea;border-radius:6px;font-weight:600;transition:all 0.3s ease;}
+.announcement-display:hover{background:#fff8d6;border-left-color:#ffb300;}
+
+/* Butonlar */
+button{padding:10px 15px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;transition:0.3s;box-shadow:0 4px 6px rgba(0,0,0,0.1);position:relative;overflow:hidden;}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 10px rgba(0,0,0,0.15);}
+button:active{transform:translateY(1px);box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+#makeAnnouncementBtn{background:linear-gradient(135deg,#FF9800 0%,#F57C00 100%);color:white;}
+#createTicketBtn{background:linear-gradient(135deg,#2196F3 0%,#1976D2 100%);color:white;}
+#submitTicketBtn{background:linear-gradient(135deg,#4CAF50 0%,#388E3C 100%);color:white;}
+#viewTicketsBtn{background:linear-gradient(135deg,#9C27B0 0%,#7B1FA2 100%);color:white;}
+#manageUsersBtn{background:linear-gradient(135deg,#607D8B 0%,#455A64 100%);color:white;}
+#loginForm button{background:linear-gradient(135deg,#2196F3 0%,#1976D2 100%);color:white;}
+#registerForm button{background:linear-gradient(135deg,#4CAF50 0%,#388E3C 100%);color:white;}
+#forgotPasswordBtn{background:linear-gradient(135deg,#FFC107 0%,#FFA000 100%);color:#333;}
+#logoutBtn{background:linear-gradient(135deg,#F44336 0%,#D32F2F 100%);color:white;}
+.reply-btn{background:linear-gradient(135deg,#2196F3 0%,#1976D2 100%);color:white;}
+.resolve-btn{background:linear-gradient(135deg,#4CAF50 0%,#388E3C 100%);color:white;}
+.delete-btn{background:linear-gradient(135deg,#F44336 0%,#D32F2F 100%);color:white;}
+.auth-section input{width:100%;padding:10px;margin:5px 0;border-radius:6px;border:1px solid #ccc;transition:border 0.3s ease,box-shadow 0.3s ease;}
+.auth-section input:focus{border-color:#2196F3;box-shadow:0 0 0 2px rgba(33,150,243,0.2);outline:none;}
+#createTicketForm,.admin-panel{display:none;padding:12px;border-radius:8px;background:#f5f5f5;margin-top:10px;transition:all 0.3s ease;}
+#createTicketForm{background:linear-gradient(135deg,#f9f9f9 0%,#f0f0f0 100%);border-left:4px solid #2196F3;}
+#createTicketForm select,#createTicketForm textarea{width:100%;padding:8px;margin:5px 0;border-radius:4px;border:1px solid #ccc;}
+#createTicketForm textarea{min-height:100px;resize:vertical;}
+.ticket-panel{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;max-width:900px;max-height:90vh;background:white;border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,0.3);z-index:1000;padding:20px;overflow-y:auto;background:linear-gradient(135deg,#ffffff 0%,#f5f5f5 100%);}
+.ticket-item{background:#f9f9f9;padding:12px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;transition:all 0.3s ease;border-left:4px solid #2196F3;}
+.ticket-item:hover{background:#f0f0f0;transform:translateX(5px);}
+.ticket-actions button{margin:3px 0;padding:6px 10px;border-radius:4px;color:white;border:none;cursor:pointer;transition:all 0.2s ease;}
+.close-panel{position:absolute;top:10px;right:15px;background:none;border:none;font-size:24px;cursor:pointer;color:#666;transition:color 0.3s ease;}
+.close-panel:hover{color:#F44336;}
+#messages{margin-top:10px;font-weight:600;min-height:20px;color:#333;padding:10px;border-radius:4px;transition:all 0.3s ease;}
+#messages.success{background:#E8F5E9;color:#2E7D32;border-left:4px solid #4CAF50;}
+#messages.error{background:#FFEBEE;color:#C62828;border-left:4px solid #F44336;}
+#manageUsersPanel{margin-top:10px;padding:10px;background:#f9f9f9;border-radius:6px;border-left:4px solid #607D8B;}
+.user-management-item{display:flex;justify-content:space-between;align-items:center;padding:8px;margin:5px 0;background:white;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+.user-management-item button{padding:5px 10px;font-size:12px;margin-left:5px;}
+.user-checkmark{margin-left:8px;color:#4CAF50;font-size:16px;opacity:0;transition:opacity 0.3s ease;}
+.header-flag{display:flex;align-items:center;margin-bottom:15px;padding-bottom:10px;border-bottom:2px solid #f0f0f0;}
+.header-flag h1{margin:0;color:#C60C30;font-size:24px;margin-right:10px;}
+.header-flag .mini-flag{width:24px;height:18px;background:#C60C30;position:relative;border-radius:2px;}
+.header-flag .mini-flag::before{content:"";position:absolute;width:4px;height:18px;background:white;left:7px;}
+.header-flag .mini-flag::after{content:"";position:absolute;width:24px;height:4px;background:white;top:7px;}
+</style>
+</head>
+<body>
+<div class="container">
+<aside class="sidebar">
+<div class="header-flag">
+<h1>DENMARK</h1>
+<div class="mini-flag"></div>
+</div>
+<div class="denmark-flag"></div>
+<h2>Yetkili Listesi</h2>
+<section><h3>Owner</h3><ul class="user-list"><li class="owner" id="ownerItem">ATO <i class="fas fa-check-circle user-checkmark" id="ownerCheck"></i></li></ul></section>
+<section><h3>Founder</h3><ul class="user-list"><li class="founder" id="founderItem">Twn <i class="fas fa-check-circle user-checkmark" id="founderCheck"></i></li></ul></section>
+<section><h3>Moderator</h3><ul class="user-list"><li class="moderator" id="moderatorItem">--- <i class="fas fa-check-circle user-checkmark" id="moderatorCheck"></i></li></ul></section>
+<section><h3>Admin</h3><ul class="user-list"><li class="admin">admin <i class="fas fa-check-circle user-checkmark" id="adminCheck"></i></li></ul></section>
+</aside>
+<main class="main-content">
+<section class="announcement-section">
+<h2>Duyuru</h2>
+<div class="announcement-display" id="announcementDisplay">(Henüz duyuru yok)</div>
+<button id="makeAnnouncementBtn" style="display:none;">Duyuru Yap</button>
+<button id="createTicketBtn" style="display:none;">Yeni Ticket Oluştur</button>
+<button id="startLotteryBtn" style="display:none;">Çekilişi Başlat</button>
+<button id="joinLotteryBtn" style="display:none;">Çekilişe Katıl</button>
+<div id="createTicketForm">
+<h3>Yeni Ticket</h3>
+<select id="ticketCategory">
+<option value="password">Şifre Sıfırlama</option>
+<option value="bug">Hata</option>
+<option value="feature">Özellik İsteği</option>
+<option value="other">Diğer</option>
+</select>
+<textarea id="ticketMessage" placeholder="Mesajınızı yazın..."></textarea>
+<button id="submitTicketBtn">Oluştur</button>
+</div>
+<div class="admin-panel" id="adminPanel">
+<h3>Yönetici Paneli</h3>
+<button id="viewTicketsBtn">Ticketları Görüntüle</button>
+<button id="manageUsersBtn">Kullanıcı Yönetimi</button>
+<div id="manageUsersPanel" style="display:none;"></div>
+</div>
+</section>
+<section class="auth-section" id="authSection">
+<h2>Giriş Yap</h2>
+<form id="loginForm">
+<input type="text" id="loginUsername" placeholder="Kullanıcı Adı" required>
+<input type="password" id="loginPassword" placeholder="Şifre" required>
+<button type="submit">Giriş</button>
+</form>
+<h2>Kayıt Ol</h2>
+<form id="registerForm">
+<input type="text" id="registerUsername" placeholder="Kullanıcı Adı" required>
+<input type="password" id="registerPassword" placeholder="Şifre" required>
+<button type="submit">Kayıt</button>
+</form>
+<button id="forgotPasswordBtn">Şifremi Unuttum</button>
+<button id="logoutBtn" style="display:none;">Çıkış Yap</button>
+<div id="messages"></div>
+</section>
+</main>
+</div>
+<div class="ticket-panel" id="ticketPanel">
+<button class="close-panel" id="closeTicketPanel">×</button>
+<h2>Ticket Paneli</h2>
+<div id="ticketList"></div>
+</div>
+<script>
+// Kullanıcı ve ticket verileri
+let users=JSON.parse(localStorage.getItem('users'))||{owner:{password:'123',role:'owner'},founder:{password:'123',role:'founder'},moderator:{password:'123',role:'moderator'},admin:{password:'123',role:'admin'}};
+localStorage.setItem('users',JSON.stringify(users));
+let tickets=JSON.parse(localStorage.getItem('tickets'))||[];
+let lottery=[];
+let currentUser=null;
+
+// Elementler
+const loginForm=document.getElementById('loginForm');
+const registerForm=document.getElementById('registerForm');
+const messages=document.getElementById('messages');
+const logoutBtn=document.getElementById('logoutBtn');
+const makeAnnouncementBtn=document.getElementById('makeAnnouncementBtn');
+const createTicketBtn=document.getElementById('createTicketBtn');
+const startLotteryBtn=document.getElementById('startLotteryBtn');
+const joinLotteryBtn=document.getElementById('joinLotteryBtn');
+const announcementDisplay=document.getElementById('announcementDisplay');
+const authSection=document.getElementById('authSection');
+const createTicketForm=document.getElementById('createTicketForm');
+const submitTicketBtn=document.getElementById('submitTicketBtn');
+const ticketPanel=document.getElementById('ticketPanel');
+const ticketList=document.getElementById('ticketList');
+const closeTicketPanel=document.getElementById('closeTicketPanel');
+const viewTicketsBtn=document.getElementById('viewTicketsBtn');
+const manageUsersBtn=document.getElementById('manageUsersBtn');
+const manageUsersPanel=document.getElementById('manageUsersPanel');
+
+// Tik işaretleri
+const ownerCheck=document.getElementById('ownerCheck');
+const founderCheck=document.getElementById('founderCheck');
+const moderatorCheck=document.getElementById('moderatorCheck');
+const adminCheck=document.getElementById('adminCheck');
+
+// Mesaj gösterimi
+function showMessage(text,type){messages.innerText=text;messages.className=type;setTimeout(()=>{messages.innerText='';messages.className='';},3000);}
+
+// Tik güncelle
+function updateCheckmarks(){
+ownerCheck.style.opacity='0';founderCheck.style.opacity='0';moderatorCheck.style.opacity='0';adminCheck.style.opacity='0';
+if(currentUser){switch(currentUser.role){case'owner':ownerCheck.style.opacity='1';break;case'founder':founderCheck.style.opacity='1';break;case'moderator':moderatorCheck.style.opacity='1';break;case'admin':adminCheck.style.opacity='1';break;}}}
+
+// Giriş
+loginForm.addEventListener('submit',e=>{e.preventDefault();
+const u=document.getElementById('loginUsername').value.trim();const p=document.getElementById('loginPassword').value.trim();
+if(users[u]&&users[u].password===p){currentUser={username:u,...users[u]};showMessage('Hoşgeldin '+u,'success');loginForm.style.display='none';registerForm.style.display='none';forgotPasswordBtn.style.display='none';logoutBtn.style.display='block';showAdminOptions();updateCheckmarks();}
+else showMessage('Hatalı kullanıcı adı veya şifre!','error');});
+
+// Kayıt
+registerForm.addEventListener('submit',e=>{e.preventDefault();const u=document.getElementById('registerUsername').value.trim();const p=document.getElementById('registerPassword').value.trim();
+if(users[u])showMessage('Bu kullanıcı adı zaten kullanılıyor!','error');else{users[u]={password:p,role:'user'};localStorage.setItem('users',JSON.stringify(users));showMessage('Kayıt başarılı! Giriş yapabilirsiniz.','success');}});
+
+// Çıkış
+logoutBtn.addEventListener('click',()=>{currentUser=null;loginForm.style.display='block';registerForm.style.display='block';forgotPasswordBtn.style.display='block';logoutBtn.style.display='none';showMessage('Çıkış yapıldı.','success');hideAdminOptions();updateCheckmarks();});
+
+// Şifre unutma
+document.getElementById('forgotPasswordBtn').addEventListener('click',()=>{
+const uname=prompt('Kullanıcı adını girin:');
+if(uname&&users[uname]){
+tickets.push({id:Date.now(),username:uname,category:'password',message:'Şifre sıfırlama talebi',status:'open',date:new Date().toLocaleString('tr-TR')});
+localStorage.setItem('tickets',JSON.stringify(tickets));
+showMessage('Şifre sıfırlama talebiniz ticket olarak gönderildi.','success');}
+else alert('Kullanıcı bulunamadı!');});
+
+// Admin seçenekleri
+function showAdminOptions(){
+if(currentUser && ['owner','founder','admin','moderator','user'].includes(currentUser.role)){
+if(['owner','founder','admin','moderator'].includes(currentUser.role))makeAnnouncementBtn.style.display='inline-block';
+createTicketBtn.style.display='inline-block';startLotteryBtn.style.display='inline-block';joinLotteryBtn.style.display='inline-block';
+document.getElementById('adminPanel').style.display='block';}}
+
+// Admin gizle
+function hideAdminOptions(){makeAnnouncementBtn.style.display='none';createTicketBtn.style.display='none';startLotteryBtn.style.display='none';joinLotteryBtn.style.display='none';document.getElementById('adminPanel').style.display='none';}
+
+// Duyuru
+makeAnnouncementBtn.addEventListener('click',()=>{
+const msg=prompt('Duyuru metni girin:');if(msg){announcementDisplay.innerText=msg;showMessage('Duyuru yapıldı!','success');}});
+
+// Ticket oluştur
+createTicketBtn.addEventListener('click',()=>{createTicketForm.style.display='block';});
+submitTicketBtn.addEventListener('click',()=>{
+const cat=document.getElementById('ticketCategory').value;const msg=document.getElementById('ticketMessage').value.trim();
+if(!msg){showMessage('Mesaj boş olamaz!','error');return;}
+tickets.push({id:Date.now(),username:currentUser.username,category:cat,message:msg,status:'open',date:new Date().toLocaleString('tr-TR')});
+localStorage.setItem('tickets',JSON.stringify(tickets));showMessage('Ticket oluşturuldu!','success');createTicketForm.style.display='none';document.getElementById('ticketMessage').value='';});
+
+// Ticket paneli
+viewTicketsBtn.addEventListener('click',()=>{ticketList.innerHTML='';tickets.forEach(t=>{
+const div=document.createElement('div');div.className='ticket-item';
+div.innerHTML=`<div><strong>${t.username}</strong> [${t.category}] <br>${t.message} <br><small>${t.date}</small></div>
+<div class="ticket-actions">
+<button class="reply-btn">Cevapla</button>
+<button class="resolve-btn">Çözüldü</button>
+<button class="delete-btn">Sil</button>
+</div>`;
+ticketList.appendChild(div);
+});ticketPanel.style.display='block';});
+closeTicketPanel.addEventListener('click',()=>{ticketPanel.style.display='none';});
+
+// Ticket cevap ve çöz
+ticketList.addEventListener('click',e=>{if(e.target.classList.contains('resolve-btn')){const ti=e.target.closest('.ticket-item');const user=ti.querySelector('strong').innerText;tickets=tickets.filter(t=>t.username!==user);localStorage.setItem('tickets',JSON.stringify(tickets));ti.remove();showMessage('Ticket çözüldü!','success');}
+else if(e.target.classList.contains('delete-btn')){const ti=e.target.closest('.ticket-item');const user=ti.querySelector('strong').innerText;tickets=tickets.filter(t=>t.username!==user);localStorage.setItem('tickets',JSON.stringify(tickets));ti.remove();showMessage('Ticket silindi!','success');}
+else if(e.target.classList.contains('reply-btn')){alert('Cevapla fonksiyonu geliştirilebilir.');}});
+
+// Kullanıcı yönetimi
+manageUsersBtn.addEventListener('click',()=>{manageUsersPanel.style.display='block';manageUsersPanel.innerHTML='';
+Object.keys(users).forEach(u=>{
+const div=document.createElement('div');div.className='user-management-item';
+div.innerHTML=`<span>${u} [${users[u].role}]</span>
+<button onclick="alert('Rol değişimi eklenecek')">Rol Değiştir</button>
+<button onclick="alert('Kullanıcı silinecek')">Sil</button>`;
+manageUsersPanel.appendChild(div);
+});});
+
+// Çekiliş
+joinLotteryBtn.addEventListener('click',()=>{
+if(currentUser && !lottery.includes(currentUser.username)){lottery.push(currentUser.username);showMessage('Çekilişe katıldınız!','success');}
+else showMessage('Zaten katıldınız!','error');});
+startLotteryBtn.addEventListener('click',()=>{
+if(lottery.length===0){showMessage('Katılımcı yok!','error');return;}
+const winner=lottery[Math.floor(Math.random()*lottery.length)];
+showMessage('Kazanan: '+winner,'success');lottery=[];});
+
+// Başlangıçta butonları gizle
+hideAdminOptions();
+</script>
+</body>
+</html>
